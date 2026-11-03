@@ -21365,10 +21365,10 @@ var Octokit = class {
   auth;
 };
 
-// node_modules/.pnpm/@octokit+plugin-rest-endpoint-methods@17.0.0_@octokit+core@7.0.6/node_modules/@octokit/plugin-rest-endpoint-methods/dist-src/version.js
+// node_modules/.pnpm/@octokit+plugin-rest-endpoi_88f1cfdccbcd12f9bd89a662a3d08bce/node_modules/@octokit/plugin-rest-endpoint-methods/dist-src/version.js
 var VERSION5 = "17.0.0";
 
-// node_modules/.pnpm/@octokit+plugin-rest-endpoint-methods@17.0.0_@octokit+core@7.0.6/node_modules/@octokit/plugin-rest-endpoint-methods/dist-src/generated/endpoints.js
+// node_modules/.pnpm/@octokit+plugin-rest-endpoi_88f1cfdccbcd12f9bd89a662a3d08bce/node_modules/@octokit/plugin-rest-endpoint-methods/dist-src/generated/endpoints.js
 var Endpoints = {
   actions: {
     addCustomLabelsToSelfHostedRunnerForOrg: [
@@ -23660,7 +23660,7 @@ var Endpoints = {
 };
 var endpoints_default = Endpoints;
 
-// node_modules/.pnpm/@octokit+plugin-rest-endpoint-methods@17.0.0_@octokit+core@7.0.6/node_modules/@octokit/plugin-rest-endpoint-methods/dist-src/endpoints-to-methods.js
+// node_modules/.pnpm/@octokit+plugin-rest-endpoi_88f1cfdccbcd12f9bd89a662a3d08bce/node_modules/@octokit/plugin-rest-endpoint-methods/dist-src/endpoints-to-methods.js
 var endpointMethodsMap = /* @__PURE__ */ new Map();
 for (const [scope, endpoints] of Object.entries(endpoints_default)) {
   for (const [methodName, endpoint2] of Object.entries(endpoints)) {
@@ -23783,7 +23783,7 @@ function decorate(octokit, scope, methodName, defaults2, decorations) {
   return Object.assign(withDecorations, requestWithDefaults);
 }
 
-// node_modules/.pnpm/@octokit+plugin-rest-endpoint-methods@17.0.0_@octokit+core@7.0.6/node_modules/@octokit/plugin-rest-endpoint-methods/dist-src/index.js
+// node_modules/.pnpm/@octokit+plugin-rest-endpoi_88f1cfdccbcd12f9bd89a662a3d08bce/node_modules/@octokit/plugin-rest-endpoint-methods/dist-src/index.js
 function restEndpointMethods(octokit) {
   const api = endpointsToMethods(octokit);
   return {
@@ -24469,10 +24469,41 @@ async function parseCommitMessage(message, repoUrl, fetchUserFunc) {
   return cAst;
 }
 
+// src/parseRevertBody.ts
+function parseRevertBody(body) {
+  const match = body?.match(/[a-f0-9]{40}/i);
+  if (match) {
+    return match[0];
+  }
+  return null;
+}
+
 // src/groupByType.ts
 function groupByType(commits, typeConfig) {
+  const revertDict = {};
+  commits.forEach((commit) => {
+    if (commit.type === "revert") {
+      const hash = parseRevertBody(commit.body);
+      if (hash && commit.sha) {
+        revertDict[hash] = commit.sha;
+      }
+    }
+  });
+  const ignoreHashes = /* @__PURE__ */ new Set();
+  const revertHashes = Object.keys(revertDict);
+  if (revertHashes.length > 0) {
+    commits.forEach((commit) => {
+      if (commit.sha && revertHashes.includes(commit.sha)) {
+        ignoreHashes.add(commit.sha);
+        ignoreHashes.add(revertDict[commit.sha]);
+      }
+    });
+  }
   const byType = {};
   commits.forEach((commit) => {
+    if (commit.sha && ignoreHashes.has(commit.sha)) {
+      return;
+    }
     if (!byType[commit.type]) {
       byType[commit.type] = [];
     }
