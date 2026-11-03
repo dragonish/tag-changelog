@@ -8,7 +8,7 @@
     "package": "pnpm run check && esbuild src/index.ts --bundle --platform=node --format=esm --outfile=dist/index.js --banner:js=\"import { createRequire } from 'module'; const require = createRequire(import.meta.url);\"",
     "act": "pnpm run package && act",
     "check": "eslint src test --fix && tsc --noEmit",
-    "test": "mocha --require tsx 'test/*.spec.ts'",
+    "test": "mocha --require tsx \"test/*.spec.ts\"",
     "format": "prettier --write ."
   },
   "author": "Loopwerk",
