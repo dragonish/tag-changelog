@@ -1,30 +1,9 @@
-const parseRevertBody = require("./parseRevertBody");
+import type { ParsedCommit, TypeDefinition, CommitGroup } from "./types";
 
-function groupByType(commits, typeConfig) {
-  const revertDict = {};
-  commits.forEach(commit => {
-    if (commit.type === "revert") {
-      const hash = parseRevertBody(commit.body);
-      if (hash) {
-        revertDict[hash] = commit.sha;
-      }
-    }
-  });
-
-  const ignoreHashes = new Set();
-  const revertHashes = Object.keys(revertDict);
-  if (revertHashes.length > 0) {
-    commits.forEach(commit => {
-      if (revertHashes.includes(commit.sha)) {
-        ignoreHashes.add(commit.sha);
-        ignoreHashes.add(revertDict[commit.sha]);
-      }
-    });
-  }
-
+export default function groupByType(commits: ParsedCommit[], typeConfig: TypeDefinition[]): CommitGroup[] {
   // First, group all the commits by their types.
   // We end up with a dictionary where the key is the type, and the values is an array of commits.
-  const byType = {};
+  const byType: Record<string, ParsedCommit[]> = {};
   commits.forEach(commit => {
     if (ignoreHashes.has(commit.sha)) {
       return;
@@ -38,7 +17,7 @@ function groupByType(commits, typeConfig) {
 
   // Turn that dictionary into an array of objects,
   // where the key is the type, and the values is an array of commits.
-  const byTypeArray = [];
+  const byTypeArray: CommitGroup[] = [];
   Object.keys(byType).forEach(key => {
     byTypeArray.push({
       type: key,
@@ -57,5 +36,3 @@ function groupByType(commits, typeConfig) {
 
   return byTypeArray;
 }
-
-module.exports = groupByType;

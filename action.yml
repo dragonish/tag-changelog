@@ -11,8 +11,11 @@ inputs:
   exclude_types:
     description: 'Which commit types to exclude from the changelog, comma separated string (example: "other,chore")'
     required: false
+  include_commit_body:
+    description: Whether to include the commit body in the changelog
+    required: false
   config_file:
-    description: Location of the config JSON file
+    description: Location of the config JS file
     required: false
 outputs:
   changelog:
