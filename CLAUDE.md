@@ -23,10 +23,11 @@ All source is in `src/` (TypeScript), tests in `test/`, bundled output in `dist/
 
 **Processing pipeline:**
 
-1. `parseCommitMessage.ts` — Parses conventional commit format using `@conventional-commits/parser`. Extracts type, scope, subject, body, breaking change notes, and PR number (`#123` pattern). Non-conventional commits fall back to type "other".
-2. `groupByType.ts` — Groups parsed commits by type into an ordered array, sorted by the type order defined in config.
-3. `generateChangelog.ts` — Filters excluded types, renders each type section and breaking change notes using config render functions, wraps with version header.
-4. `translateType.ts` — Maps commit type strings (e.g., "feat") to human-readable labels (e.g., "New Features") using config.
+1. `shouldIgnoreCommit.ts` — Skips commits whose subject is exactly "Initial commit" (case-insensitive) before any parsing happens.
+2. `parseCommitMessage.ts` — Parses conventional commit format using `@conventional-commits/parser`. Extracts type, scope, subject, body, breaking change notes, and PR number (`#123` pattern). Non-conventional commits fall back to type "other".
+3. `groupByType.ts` — Groups parsed commits by type into an ordered array, sorted by the type order defined in config.
+4. `generateChangelog.ts` — Filters excluded types, renders each type section and breaking change notes using config render functions, wraps with version header.
+5. `translateType.ts` — Maps commit type strings (e.g., "feat") to human-readable labels (e.g., "New Features") using config.
 
 **`src/defaultConfig.ts`** — Default configuration defining type groups/labels, render functions (`renderTypeSection`, `renderNotes`, `renderChangelog`), and options (`excludeTypes`, `includeCommitBody`). Users can provide a custom JS config file that gets merged via `Object.assign`.
 

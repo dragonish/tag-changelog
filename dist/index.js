@@ -24469,6 +24469,13 @@ async function parseCommitMessage(message, repoUrl, fetchUserFunc) {
   return cAst;
 }
 
+// src/shouldIgnoreCommit.ts
+var IGNORED_SUBJECTS = ["initial commit"];
+function shouldIgnoreCommit(message) {
+  const subject = message.split("\n")[0].trim().toLowerCase();
+  return IGNORED_SUBJECTS.includes(subject);
+}
+
 // src/parseRevertBody.ts
 function parseRevertBody(body) {
   const match = body?.match(/[a-f0-9]{40}/i);
@@ -24690,7 +24697,7 @@ async function run() {
     };
   };
   const commitObjects = await Promise.all(
-    result.data.commits.map(async (commit) => {
+    result.data.commits.filter((commit) => !shouldIgnoreCommit(commit.commit.message)).map(async (commit) => {
       const commitObj = await parseCommitMessage(commit.commit.message, `https://github.com/${owner}/${repo}`, fetchUserFunc);
       commitObj.sha = commit.sha;
       commitObj.url = commit.html_url;

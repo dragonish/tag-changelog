@@ -2,6 +2,7 @@ import { context, getOctokit } from "@actions/github";
 import { info, getInput, setOutput, setFailed } from "@actions/core";
 import { compareVersions, validate } from "compare-versions";
 import parseCommitMessage from "./parseCommitMessage";
+import shouldIgnoreCommit from "./shouldIgnoreCommit";
 import generateChangelog from "./generateChangelog";
 import DEFAULT_CONFIG from "./defaultConfig";
 import type { Config } from "./types";
@@ -97,13 +98,15 @@ async function run() {
 
   // Parse every commit, getting the type, turning PR numbers into links, etc
   const commitObjects = await Promise.all(
-    result.data.commits.map(async commit => {
-      const commitObj = await parseCommitMessage(commit.commit.message, `https://github.com/${owner}/${repo}`, fetchUserFunc);
-      commitObj.sha = commit.sha;
-      commitObj.url = commit.html_url;
-      commitObj.author = commit.author;
-      return commitObj;
-    })
+    result.data.commits
+      .filter(commit => !shouldIgnoreCommit(commit.commit.message))
+      .map(async commit => {
+        const commitObj = await parseCommitMessage(commit.commit.message, `https://github.com/${owner}/${repo}`, fetchUserFunc);
+        commitObj.sha = commit.sha;
+        commitObj.url = commit.html_url;
+        commitObj.author = commit.author;
+        return commitObj;
+      })
   );
 
   // And generate the changelog

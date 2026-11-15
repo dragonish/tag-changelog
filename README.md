@@ -54,6 +54,8 @@ jobs:
 - `changelog`: Generated changelog for the latest tag, including the version/date header (suitable for prepending to a CHANGELOG.md file).
 - `changes`: Generated changelog for the latest tag, without the version/date header (suitable for GitHub Releases).
 
+Commits whose subject is exactly `Initial commit` (case-insensitive) are always skipped, after trimming surrounding whitespace. Commits with a conventional commit prefix, like `feat: Initial commit`, are not skipped.
+
 ## Custom config
 
 ```yml
