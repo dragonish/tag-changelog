@@ -24587,6 +24587,7 @@ var DEFAULT_CONFIG = {
   renderTypeSection: function(label, commits, includeCommitBody) {
     let text = `
 ## ${label}
+
 `;
     commits.forEach((commit) => {
       const scope = commit.scope ? `**${commit.scope}:** ` : "";
@@ -24601,6 +24602,7 @@ var DEFAULT_CONFIG = {
   renderNotes: function(notes) {
     let text = `
 ## BREAKING CHANGES
+
 `;
     notes.forEach((note) => {
       text += `- due to [${note.commit.sha.substring(0, 6)}](${note.commit.url}): ${note.commit.subject}

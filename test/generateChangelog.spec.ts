@@ -17,22 +17,26 @@ describe("generateChangelog", () => {
     const dateString = new Date().toISOString().substring(0, 10);
 
     const expectedChanges = `## New Features
+
 - Subject 2
 - Subject 3
 - Subject 5
 
 ## Bugfixes
+
 - Subject 1
 - Subject 4`;
 
     const expectedChangelog = `# 0.0.1 - ${dateString}
 
 ## New Features
+
 - Subject 2
 - Subject 3
 - Subject 5
 
 ## Bugfixes
+
 - Subject 1
 - Subject 4
 
@@ -58,6 +62,7 @@ describe("generateChangelog", () => {
     const dateString = new Date().toISOString().substring(0, 10);
 
     const expectedChanges = `## New Features
+
 - Subject 2
   Body 2
 - Subject 3
@@ -66,6 +71,7 @@ describe("generateChangelog", () => {
   Body 5
 
 ## Bugfixes
+
 - Subject 1
   Body 1
 - Subject 4
@@ -74,6 +80,7 @@ describe("generateChangelog", () => {
     const expectedChangelog = `# 0.0.1 - ${dateString}
 
 ## New Features
+
 - Subject 2
   Body 2
 - Subject 3
@@ -82,6 +89,7 @@ describe("generateChangelog", () => {
   Body 5
 
 ## Bugfixes
+
 - Subject 1
   Body 1
 - Subject 4
@@ -103,6 +111,7 @@ describe("generateChangelog", () => {
     ];
 
     const expectedChanges = `## New Features
+
 - Subject 1
   Line 1
   Line 2
@@ -134,12 +143,15 @@ describe("generateChangelog", () => {
     ];
 
     const expectedChanges = `## New Features
+
 - Feature
 
 ## Bugfixes
+
 - Fix
 
 ## BREAKING CHANGES
+
 - due to [bcb876](https://github.com/loopwerk/tag-changelog/commit/bcb8767bc22bc7d4ab47a4fffd4ef435de581054): Feature
 
 This is another breaking change!
@@ -161,10 +173,12 @@ This is a breaking change!`;
     ];
 
     const expectedChanges = `## New Features
+
 - **scope:** Subject 2
 - Subject 3
 
 ## Bugfixes
+
 - **scope:** Subject 1
 - Subject 4`;
 

@@ -87,7 +87,7 @@ export default {
   excludeTypes: ["other"],
 
   renderTypeSection(label, commits) {
-    let text = `\n## ${label}\n`;
+    let text = `\n## ${label}\n\n`;
 
     commits.forEach(commit => {
       text += `- ${commit.subject}\n`;

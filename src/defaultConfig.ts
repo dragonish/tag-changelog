@@ -20,7 +20,7 @@ const DEFAULT_CONFIG: Config = {
   includeCommitBody: false,
 
   renderTypeSection: function (label, commits, includeCommitBody) {
-    let text = `\n## ${label}\n`;
+    let text = `\n## ${label}\n\n`;
 
     commits.forEach(commit => {
       const scope = commit.scope ? `**${commit.scope}:** ` : "";
@@ -38,7 +38,7 @@ const DEFAULT_CONFIG: Config = {
   },
 
   renderNotes: function (notes) {
-    let text = `\n## BREAKING CHANGES\n`;
+    let text = `\n## BREAKING CHANGES\n\n`;
 
     notes.forEach(note => {
       text += `- due to [${note.commit.sha!.substring(0, 6)}](${note.commit.url}): ${note.commit.subject}\n\n`;
