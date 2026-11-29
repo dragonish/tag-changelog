@@ -25615,17 +25615,25 @@ var DEFAULT_CONFIG = {
 };
 var defaultConfig_default = DEFAULT_CONFIG;
 
+// src/resolveConfigUrl.ts
+import { resolve as resolvePath } from "node:path";
+import { pathToFileURL } from "node:url";
+function resolveConfigUrl(workspace, path) {
+  return pathToFileURL(resolvePath(workspace, path)).href;
+}
+
 // src/index.ts
 var {
   repo: { owner, repo }
 } = context2;
 async function getConfig(path) {
   if (path) {
-    let workspace = process.env.GITHUB_WORKSPACE;
+    let workspace = process.env.GITHUB_WORKSPACE ?? process.cwd();
     if (process.env.ACT) {
       workspace += "/tag-changelog";
     }
-    const userConfig = (await import(`${workspace}/${path}`)).default;
+    const mod = await import(resolveConfigUrl(workspace, path));
+    const userConfig = mod.default ?? mod;
     return Object.assign({}, defaultConfig_default, userConfig);
   }
   return { ...defaultConfig_default };

@@ -5,6 +5,7 @@ import parseCommitMessage from "./parseCommitMessage";
 import shouldIgnoreCommit from "./shouldIgnoreCommit";
 import generateChangelog from "./generateChangelog";
 import DEFAULT_CONFIG from "./defaultConfig";
+import resolveConfigUrl from "./resolveConfigUrl";
 import type { Config } from "./types";
 
 const {
@@ -13,13 +14,15 @@ const {
 
 async function getConfig(path: string): Promise<Config> {
   if (path) {
-    let workspace = process.env.GITHUB_WORKSPACE;
+    let workspace = process.env.GITHUB_WORKSPACE ?? process.cwd();
     if (process.env.ACT) {
       // Otherwise testing this in ACT doesn't work
       workspace += "/tag-changelog";
     }
 
-    const userConfig = (await import(`${workspace}/${path}`)).default;
+    const mod = await import(resolveConfigUrl(workspace, path));
+    // A .cjs config using module.exports exposes it as `default`; keep a fallback for named exports.
+    const userConfig = mod.default ?? mod;
 
     // Merge default config with user config
     return Object.assign({}, DEFAULT_CONFIG, userConfig);
